@@ -24,19 +24,6 @@ The player supports the usual minimize, maximize, restore, and close controls. P
 
 On macOS or Linux, replace `.\.venv\Scripts\python.exe` with `.venv/bin/python`. Live playback uses Python’s Tk module.
 
-## Optional curses preview
-
-Run this from Windows Terminal or the VS Code integrated terminal.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-curses.txt
-.\.venv\Scripts\python.exe -m seasonal_ascii_forest terminal
-```
-
-The preview uses Python's curses API. On Windows, `windows-curses` supplies the PDCurses backend. Python builds with ncurses can run the same command using their built-in curses module.
-
-Use **1–4** to choose a season, **A** for Auto Cycle, **Space** to pause or resume, and **Q** or **Esc** to quit. The preview targets 24 fps by default and adapts to the terminal size and colour palette. The `live` command opens the desktop player.
-
 ## MP4 export
 
 ```powershell

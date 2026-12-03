@@ -7,13 +7,6 @@ from PIL import Image, ImageDraw
 from .projection import screen_x, screen_y
 from .tree import ROPE_ANCHORS
 
-_LEFT_ANCHOR, _RIGHT_ANCHOR = (point[0] for point in ROPE_ANCHORS)
-_LEFT_EDGE = screen_x(_LEFT_ANCHOR)
-_SCALE_X = (screen_x(_RIGHT_ANCHOR) - _LEFT_EDGE) / (_RIGHT_ANCHOR - _LEFT_ANCHOR)
-
-
-def project_swing_point(x, y):
-    return _LEFT_EDGE + (x - _LEFT_ANCHOR) * _SCALE_X, screen_y(y)
 
 @dataclass(frozen=True, slots=True)
 class SwingPose:
@@ -46,9 +39,13 @@ def draw_swing(scene: Image.Image, pose: SwingPose, snow: float) -> None:
     height = int(screen_y(118)) - y0
     layer = Image.new("RGBA", (width * scale, height * scale))
     pen = ImageDraw.Draw(layer)
+    left_anchor, right_anchor = (point[0] for point in ROPE_ANCHORS)
+    left_edge = screen_x(left_anchor)
+    projection = (screen_x(right_anchor) - left_edge) / (right_anchor - left_anchor)
+
     def point(x, y):
-        column, row = project_swing_point(x, y)
-        return round((column - x0) * scale), round((row - y0) * scale)
+        column = left_edge + (x - left_anchor) * projection
+        return round((column - x0) * scale), round((screen_y(y) - y0) * scale)
 
     for (ax, ay), (x, y) in zip(ROPE_ANCHORS, (pose.left, pose.right)):
         pen.line([point(ax + .12, ay), point(x + .12, y)], fill=(58, 48, 25, 206), width=5)

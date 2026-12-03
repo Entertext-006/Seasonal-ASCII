@@ -20,7 +20,13 @@ _MOVE_SIZE_START = 0x000A
 _MOVE_SIZE_END = 0x000B
 
 _MUTED = "#a2afa8"
-_ACCENT = "#a8cfb9"
+_HOVER = "#26302a"
+_SEASON_COLORS = {
+    "summer": ("#284132", "#c9e4b0"),
+    "autumn": ("#422f24", "#f5c39c"),
+    "winter": ("#263948", "#c9e3f6"),
+    "spring": ("#402d3a", "#f4cbe0"),
+}
 
 _MOVE_CALLBACK = WINFUNCTYPE(None, HANDLE, DWORD, HWND, LONG, LONG, DWORD, DWORD)
 
@@ -181,21 +187,36 @@ class TitleBarNavigation:
         self.canvas.delete("all")
         self.bounds.clear()
         self.items.clear()
+        top = max(2, round(3 * self.scale))
+        bottom = height - top
+        radius = min(round(6 * self.scale), (bottom - top) / 2)
         left = 0
         for season, width in zip(ORDER, widths):
-            center = left + width / 2
-            label = self.canvas.create_text(center, height / 2 - 1, text=season.upper(), font=font)
-            underline = self.canvas.create_line(center - 7, height - 3, center + 7, height - 3, fill=_ACCENT)
-            self.items[season] = (label, underline)
-            self.bounds.append((left, left + width, season))
-            left += width
+            right = left + width
+            x0, x1 = left + 1, right - 1
+            highlight = self.canvas.create_polygon(
+                x0 + radius, top, x0 + radius, top, x1 - radius, top, x1 - radius, top,
+                x1, top, x1, top + radius, x1, bottom - radius, x1, bottom,
+                x1 - radius, bottom, x1 - radius, bottom, x0 + radius, bottom, x0 + radius, bottom,
+                x0, bottom, x0, bottom - radius, x0, top + radius, x0, top,
+                smooth=True,
+            )
+            label = self.canvas.create_text((left + right) / 2, height / 2 - 1, text=season.upper(), font=font)
+            self.items[season] = (label, highlight)
+            self.bounds.append((left, right, season))
+            left = right
         self._paint()
 
     def _paint(self):
-        for season, (label, underline) in self.items.items():
-            fill = _ACCENT if season == self.active else TEXT if season == self.hover else _MUTED
-            self.canvas.itemconfigure(label, fill=fill)
-            self.canvas.itemconfigure(underline, state="normal" if season == self.active else "hidden")
+        for season, (label, highlight) in self.items.items():
+            if season == self.active:
+                background, foreground = _SEASON_COLORS[season]
+            elif season == self.hover:
+                background, foreground = _HOVER, TEXT
+            else:
+                background, foreground = "", _MUTED
+            self.canvas.itemconfigure(highlight, fill=background)
+            self.canvas.itemconfigure(label, fill=foreground)
 
     def set_active(self, season):
         if self.position is None and not self.moving:

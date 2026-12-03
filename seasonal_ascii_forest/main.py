@@ -196,23 +196,19 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="A procedural seasonal forest in widescreen.")
     modes = parser.add_subparsers(dest="mode")
     live = modes.add_parser("live", help="play the forest in a desktop window")
-    terminal = modes.add_parser("terminal", help="try the optional curses preview")
     export = modes.add_parser("export", help="render a 1920x1080 H.264 MP4")
     still = modes.add_parser("still", help="save a timestamped 1920x1080 PNG frame")
-    for mode in (live, terminal, export, still):
+    for mode in (live, export, still):
         mode.add_argument("--duration", type=_duration, default=REFERENCE_DURATION, help="loop length in seconds")
         mode.add_argument("--seed", type=_nonnegative, default=54, help="procedural geometry and particle seed")
         mode.add_argument("--season", choices=tuple(FIXED), help="keep one season while the scene animates")
-    for mode in (live, export, still):
         mode.add_argument("--preview", action="store_true", help="use 960x540 for quick iteration")
     for mode in (live, export):
         mode.add_argument("--fps", type=int, default=30, choices=range(30, 121), metavar="30-120")
-    terminal.add_argument("--fps", type=int, default=24, choices=range(10, 61), metavar="10-60")
-    for mode in (live, terminal):
-        mode.add_argument("--transition-duration", type=_duration, default=DEFAULT_TRANSITION_SECONDS,
-                          metavar="SECONDS", help="time to change seasons (default: 10)")
-        mode.add_argument("--season-hold", type=_duration, default=DEFAULT_HOLD_SECONDS,
-                          metavar="SECONDS", help="time at each season in Auto Cycle (default: 8)")
+    live.add_argument("--transition-duration", type=_duration, default=DEFAULT_TRANSITION_SECONDS,
+                      metavar="SECONDS", help="time to change seasons (default: 10)")
+    live.add_argument("--season-hold", type=_duration, default=DEFAULT_HOLD_SECONDS,
+                      metavar="SECONDS", help="time at each season in Auto Cycle (default: 8)")
     export.add_argument("--output", type=Path)
     still.add_argument("--output", type=Path)
     still.add_argument("--time", type=float, default=2.0, help="capture time in seconds")
@@ -228,11 +224,6 @@ def main(argv: list[str] | None = None) -> int:
         elif options.mode == "live":
             preview(options.duration, options.fps, options.seed, options.season, options.preview,
                     transition_seconds=options.transition_duration, hold_seconds=options.season_hold)
-        elif options.mode == "terminal":
-            from .curses_preview import play
-
-            play(options.duration, options.fps, options.seed, options.season,
-                 transition_seconds=options.transition_duration, hold_seconds=options.season_hold)
         else:
             cell = PREVIEW_CELL if options.preview else CELL
             renderer = Renderer(options.duration, options.seed, cell, options.season)

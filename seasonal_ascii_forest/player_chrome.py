@@ -1,4 +1,4 @@
-"""Local colors for the live player's window chrome."""
+"""Colors and icon for the live player's window chrome."""
 
 import sys
 
@@ -8,7 +8,26 @@ BORDER = "#37463e"
 TEXT = "#e3ece7"
 
 
+def _set_forest_icon(window):
+    from PIL import Image, ImageDraw, ImageTk
+
+    icon = Image.new("RGBA", (64, 64))
+    draw = ImageDraw.Draw(icon)
+    draw.rounded_rectangle((2, 2, 61, 61), radius=14, fill="#172820", outline="#426353", width=3)
+    draw.rectangle((29, 38, 34, 47), fill="#a7886c")
+    draw.polygon(((32, 10), (44, 25), (38, 25), (49, 39), (15, 39), (26, 25), (20, 25)),
+                 fill="#b7d8ab")
+    draw.rounded_rectangle((12, 48, 52, 52), radius=2, fill="#73c2b6")
+
+    photos = [
+        ImageTk.PhotoImage(icon.resize((size, size), Image.Resampling.LANCZOS), master=window)
+        for size in (64, 32, 16)
+    ]
+    window.iconphoto(True, *photos)
+
+
 def style_title_bar(window):
+    _set_forest_icon(window)
     if sys.platform != "win32":
         return
 
